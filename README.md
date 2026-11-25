@@ -14,7 +14,7 @@ local en Docker.
 ## Arranque rápido
 
 ```bash
-git clone https://github.com/AlanMora/icms-platform.git
+git clone https://github.com/DesarrolloC5/icms-platform.git
 cd icms-platform
 cp .env.example .env
 pnpm docker:dev            # levanta infra + los 10 servicios (todo en Docker)
@@ -150,15 +150,26 @@ gateway** (p. ej. `POST http://localhost:3000/api/v1/auth/login`).
 - **Seguridad (auth)**: contraseñas con bcrypt; sesiones y refresh tokens en Redis con
   revocación instantánea y **rotación con detección de reuso**; rate limiting del gateway en Redis.
 
-## Renombrar la plantilla de dominio
+## Crear un proyecto nuevo desde esta plantilla
 
-`core-domain-service` es una plantilla. Para tu proyecto:
+Este repo es un *template* de GitHub en la organización
+[DesarrolloC5](https://github.com/DesarrolloC5/icms-platform): usa el botón
+**Use this template** (o clónalo). Después adapta los nombres:
 
 ```bash
+# 1) Prefijo de la plataforma: @icms/* -> @creditos/*, icms_* -> creditos_*, etc.
+pnpm rename:platform creditos --dry-run   # ver qué cambiaría
+pnpm rename:platform creditos
+
+# 2) Servicio de dominio: core-domain-service es una plantilla
 pnpm rename:core loans-service   # renombra app, configs y referencias
 ```
 
 Revisa el diff, ajusta el nombre de la BD (`icms_core`) si aplica y reconstruye.
+
+> **Regla:** esta plantilla solo recibe mejoras genéricas de la plataforma. El
+> código de un proyecto concreto (dominio, catálogos, UI) vive en el repo de ese
+> proyecto, p. ej. `DesarrolloC5/plataforma-reclusorio`.
 
 ## Separar en repos independientes (opcional, a futuro)
 

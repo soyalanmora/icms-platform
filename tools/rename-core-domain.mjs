@@ -5,7 +5,8 @@
  *   pnpm rename:core <nuevo-nombre>   # p.ej. pnpm rename:core loans-service
  *
  * Actualiza el directorio de la app, project.json, output de webpack y las
- * referencias en .env.example. Revisa el diff resultante antes de commitear.
+ * referencias en .env.example, docker-compose (dev/prod), Prometheus, el
+ * generador del split y docs/plataforma.html. Revisa el diff antes de commitear.
  */
 import { readdirSync, readFileSync, renameSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,11 +50,21 @@ renameSync(oldDir, newDir);
 // 2) Reemplaza el identificador en los archivos de la app.
 walk(newDir);
 
-// 3) Actualiza .env.example (comentarios/URLs de referencia).
-const envPath = join(ROOT, '.env.example');
-if (existsSync(envPath)) {
-  const env = readFileSync(envPath, 'utf-8');
-  if (env.includes(OLD)) writeFileSync(envPath, env.split(OLD).join(target));
+// 3) Actualiza las referencias fuera de la app: env, docker-compose, Prometheus
+//    y el generador del split.
+const EXTERNAL = [
+  '.env.example',
+  'docker-compose.dev.yml',
+  'docker-compose.prod.yml',
+  'infra/prometheus/prometheus.yml',
+  'tools/split/generate.mjs',
+  'docs/plataforma.html',
+];
+for (const rel of EXTERNAL) {
+  const path = join(ROOT, rel);
+  if (!existsSync(path)) continue;
+  const content = readFileSync(path, 'utf-8');
+  if (content.includes(OLD)) writeFileSync(path, content.split(OLD).join(target));
 }
 
 console.log(`✅ Renombrado ${OLD} -> ${target}`);
